@@ -1,0 +1,28 @@
+# CMake build directories
+build/
+cmake-build-*/
+
+# Compiled files
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Application data
+*.db
+*.db-shm
+*.db-wal
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Temporary files and logs
+*.tmp
+*.log
+
+# OS-specific files
+.DS_Store
+Thumbs.db
