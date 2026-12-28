@@ -1,0 +1,29 @@
+daybook/
+│
+├── CMakeLists.txt
+├── README.md
+├── .gitignore
+│
+├── database/
+│   └── schema.sql
+│
+├── src/
+│   ├── main.cpp
+│   │
+│   ├── core/
+│   │   ├── transaction.cpp
+│   │   ├── transaction.h
+│   │   ├── category.cpp
+│   │   ├── category.h
+│   │   └── currency.cpp
+│   │
+│   └── database/
+│       ├── database.cpp
+│       └── database.h
+│
+├── tests/
+│
+└── web/
+    ├── index.html
+    ├── css/
+    └── js/
