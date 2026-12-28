@@ -1,8 +1,11 @@
+# general files
+database.notes
+
 # CMake build directories
 build/
 cmake-build-*/
 
-# Compiled files
+# compiled files
 *.o
 *.a
 *.so
@@ -10,7 +13,7 @@ cmake-build-*/
 *.dll
 *.exe
 
-# Application data
+# application data
 *.db
 *.db-shm
 *.db-wal
@@ -19,7 +22,7 @@ cmake-build-*/
 .vscode/
 .idea/
 
-# Temporary files and logs
+# temporary files and logs
 *.tmp
 *.log
 
