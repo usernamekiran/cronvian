@@ -1,8 +1,17 @@
+#include <cstdlib>
 #include <iostream>
 #include <mysql.h>
 
 int main()
 {
+    const char* password = std::getenv("DAYBOOK_DB_PASSWORD");
+
+    if (password == nullptr)
+    {
+        std::cerr << "DAYBOOK_DB_PASSWORD is not set.\n";
+        return 1;
+    }
+
     MYSQL* connection = mysql_init(nullptr);
 
     if (connection == nullptr)
@@ -15,7 +24,7 @@ int main()
         connection,
         "localhost",
         "daybook",
-        nullptr,
+        password,
         "daybook",
         3306,
         nullptr,
