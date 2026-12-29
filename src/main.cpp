@@ -1,7 +1,12 @@
+
+#include <chrono>
 #include <iostream>
+#include <string>
+#include <vector>
 
 #include "database/database.h"
 #include "database/statement.h"
+#include "database/category_repository.h"
 
 int main()
 {
@@ -10,103 +15,178 @@ int main()
     if (!db.connect(
         "/home/usernamekiran/.config/daybook/database.cnf"
     ))
-    // Test transaction state.
-    if (db.isTransactionActive())
     {
-        std::cerr << "Unexpected active transaction.\n";
+        std::cerr << "Database connection failed: "
+        << db.getError() << '\n';
         return 1;
     }
 
-    // Test commit without an active transaction.
-    if (db.commit())
+    CategoryRepository categories(db);
+
+    // 1. Retrieve existing categories.
+    std::vector<Category> activeCategories;
+
+    if (!categories.getAllActive(activeCategories) ||
+        activeCategories.empty())
     {
-        std::cerr << "Commit unexpectedly succeeded.\n";
+        std::cerr << "getAllActive failed: "
+        << categories.getError() << '\n';
         return 1;
     }
 
-    std::cout << "Commit without transaction correctly rejected.\n";
+    Category existing;
 
-    // Begin transaction.
-    if (!db.beginTransaction())
-    {
-        std::cerr << db.getError() << '\n';
-        return 1;
-    }
-
-    if (!db.isTransactionActive())
-    {
-        std::cerr << "Transaction state was not updated.\n";
-        return 1;
-    }
-
-    // Test nested transaction.
-    if (db.beginTransaction())
-    {
-        std::cerr << "Nested transaction unexpectedly succeeded.\n";
-        return 1;
-    }
-
-    std::cout << "Nested transaction correctly rejected.\n";
-
-    // Roll back.
-    if (!db.rollback())
-    {
-        std::cerr << db.getError() << '\n';
-        return 1;
-    }
-
-    if (db.isTransactionActive())
-    {
-        std::cerr << "Transaction state was not reset.\n";
-        return 1;
-    }
-
-        std::cout << "Transaction state tests passed.\n";
-    {
-        std::cerr << db.getError() << '\n';
-        return 1;
-    }
-
-    if (!db.beginTransaction())
-    {
-        std::cerr << db.getError() << '\n';
-        return 1;
-    }
-
-    Statement insert(db.getConnection());
-
-    if (!insert.prepare(
-        "INSERT INTO categories (name, colour) "
-        "VALUES (?, ?)"
+    if (!categories.getById(
+        activeCategories.front().id,
+                            existing
     ))
     {
-        std::cerr << insert.getError() << '\n';
-        db.rollback();
+        std::cerr << "getById failed: "
+        << categories.getError() << '\n';
         return 1;
     }
 
-    if (!insert.bindString(1, "Transaction Test") ||
-        !insert.bindString(2, "#123456"))
+    std::cout << "getById: passed ("
+    << existing.name << ")\n";
+
+    // Generate a unique name for the temporary category.
+    auto timestamp = std::chrono::system_clock::now()
+    .time_since_epoch().count();
+
+    const std::string initialName =
+    "Daybook Test " + std::to_string(timestamp);
+
+    const std::string renamedName =
+    initialName + " Renamed";
+
+    constexpr const char* initialColour = "#123456";
+    constexpr const char* updatedColour = "#654321";
+
+    // 2. Create a category.
+    std::uint64_t newId = 0;
+
+    if (!categories.create(
+        initialName,
+        initialColour,
+        newId
+    ))
     {
-        std::cerr << insert.getError() << '\n';
-        db.rollback();
+        std::cerr << "create failed: "
+        << categories.getError() << '\n';
         return 1;
     }
 
-    if (!insert.execute())
+    std::cout << "create: passed (ID "
+    << newId << ")\n";
+
+    // 3. Rename the category.
+    if (!categories.rename(newId, renamedName))
     {
-        std::cerr << insert.getError() << '\n';
-        db.rollback();
+        std::cerr << "rename failed: "
+        << categories.getError() << '\n';
         return 1;
     }
 
-    if (!db.commit())
+    std::cout << "rename: passed\n";
+
+    // 4. Change its colour.
+    if (!categories.updateColour(newId, updatedColour))
     {
-        std::cerr << db.getError() << '\n';
+        std::cerr << "updateColour failed: "
+        << categories.getError() << '\n';
         return 1;
     }
 
-    std::cout << "Transaction committed successfully.\n";
+    std::cout << "updateColour: passed\n";
+
+    // 5. Deactivate the category.
+    if (!categories.setActive(newId, false))
+    {
+        std::cerr << "setActive(false) failed: "
+        << categories.getError() << '\n';
+        return 1;
+    }
+
+    std::cout << "setActive(false): passed\n";
+
+    // Verify that inactive categories can still be retrieved.
+    Category updated;
+
+    if (!categories.getById(newId, updated))
+    {
+        std::cerr << "getById after deactivation failed: "
+        << categories.getError() << '\n';
+        return 1;
+    }
+
+    if (updated.isActive ||
+        updated.name != renamedName ||
+        updated.colour != updatedColour)
+    {
+        std::cerr << "Category data verification failed.\n";
+        return 1;
+    }
+
+    std::cout << "Inactive category retrieval: passed\n";
+
+    // 6. Reactivate the category.
+    if (!categories.setActive(newId, true))
+    {
+        std::cerr << "setActive(true) failed: "
+        << categories.getError() << '\n';
+        return 1;
+    }
+
+    std::cout << "setActive(true): passed\n";
+
+    // Verify that it appears in the active category list.
+    activeCategories.clear();
+
+    if (!categories.getAllActive(activeCategories))
+    {
+        std::cerr << "Final getAllActive failed: "
+        << categories.getError() << '\n';
+        return 1;
+    }
+
+    bool found = false;
+
+    for (const Category& category : activeCategories)
+    {
+        if (category.id == newId)
+        {
+            found = true;
+            break;
+        }
+    }
+
+    if (!found)
+    {
+        std::cerr << "Reactivated category not found.\n";
+        return 1;
+    }
+
+    std::cout << "Active category verification: passed\n";
+
+    // Clean up the temporary category.
+    Statement cleanup(db.getConnection());
+
+    if (!cleanup.prepare(
+        "DELETE FROM categories WHERE id = ?"
+    ) ||
+    !cleanup.bindInt64(
+        1,
+        static_cast<std::int64_t>(newId)
+    ) ||
+    !cleanup.execute())
+    {
+        std::cerr << "WARNING: Could not remove temporary "
+        << "category: " << cleanup.getError() << '\n';
+        return 1;
+    }
+
+    std::cout << "Temporary category removed.\n";
+    std::cout << "\nAll category repository tests passed.\n";
 
     return 0;
 }
