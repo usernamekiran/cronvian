@@ -26,6 +26,8 @@ public:
     bool bindString(std::size_t index, const std::string& value);
 
     bool execute();
+    std::uint64_t getInsertId() const;
+    std::uint64_t getAffectedRows() const;
     bool fetchRows(Rows& rows);
 
     std::string getError() const;
