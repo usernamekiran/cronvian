@@ -18,6 +18,7 @@ add_executable(daybook
     src/main.cpp
     src/database/database.cpp
     src/database/statement.cpp
+    src/database/category_repository.cpp
 )
 
 target_link_libraries(daybook
