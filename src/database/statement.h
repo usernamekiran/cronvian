@@ -32,6 +32,8 @@ public:
 
     std::string getError() const;
 
+    unsigned int getErrorCode() const;
+
 private:
     struct Parameter
     {
