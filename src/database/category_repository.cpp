@@ -2,8 +2,156 @@
 #include "category_repository.h"
 #include "statement.h"
 
+#include <cctype>
+#include <cstdint>
+#include <limits>
+#include <utility>
+
+namespace
+{
+
+    bool normaliseName(
+        const std::string& input,
+        std::string& output
+    )
+    {
+        std::size_t first = 0;
+        std::size_t last = input.size();
+
+        while (first < last &&
+            std::isspace(static_cast<unsigned char>(input[first])))
+        {
+            ++first;
+        }
+
+        while (last > first &&
+            std::isspace(static_cast<unsigned char>(input[last - 1])))
+        {
+            --last;
+        }
+
+        output = input.substr(first, last - first);
+
+        if (output.empty())
+        {
+            return false;
+        }
+
+        // Validate UTF-8 and count Unicode characters.
+        std::size_t characters = 0;
+
+        for (std::size_t i = 0; i < output.size();)
+        {
+            unsigned char c =
+            static_cast<unsigned char>(output[i]);
+
+            std::size_t length = 0;
+            std::uint32_t codepoint = 0;
+
+            if (c <= 0x7F)
+            {
+                length = 1;
+                codepoint = c;
+            }
+            else if (c >= 0xC2 && c <= 0xDF)
+            {
+                length = 2;
+                codepoint = c & 0x1F;
+            }
+            else if (c >= 0xE0 && c <= 0xEF)
+            {
+                length = 3;
+                codepoint = c & 0x0F;
+            }
+            else if (c >= 0xF0 && c <= 0xF4)
+            {
+                length = 4;
+                codepoint = c & 0x07;
+            }
+            else
+            {
+                return false;
+            }
+
+            if (i + length > output.size())
+            {
+                return false;
+            }
+
+            for (std::size_t j = 1; j < length; ++j)
+            {
+                unsigned char continuation =
+                static_cast<unsigned char>(output[i + j]);
+
+                if ((continuation & 0xC0) != 0x80)
+                {
+                    return false;
+                }
+
+                codepoint =
+                (codepoint << 6) | (continuation & 0x3F);
+            }
+
+            // Reject overlong encodings, surrogate codepoints,
+            // and values outside the Unicode range.
+            if ((length == 2 && codepoint < 0x80) ||
+                (length == 3 && codepoint < 0x800) ||
+                (length == 4 && codepoint < 0x10000) ||
+                (codepoint >= 0xD800 && codepoint <= 0xDFFF) ||
+                codepoint > 0x10FFFF)
+            {
+                return false;
+            }
+
+            ++characters;
+            i += length;
+        }
+
+        return characters <= 100;
+    }
+
+    bool isValidColour(const std::string& colour)
+    {
+        if (colour.size() != 7 || colour[0] != '#')
+        {
+            return false;
+        }
+
+        for (std::size_t i = 1; i < colour.size(); ++i)
+        {
+            if (!std::isxdigit(
+                static_cast<unsigned char>(colour[i])
+            ))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    bool isValidId(std::uint64_t id)
+    {
+        return id > 0 &&
+        id <= static_cast<std::uint64_t>(
+            std::numeric_limits<std::int64_t>::max()
+        );
+    }
+
+    std::string statementError(const Statement& statement)
+    {
+        if (statement.getErrorCode() == 1062)
+        {
+            return "An active category with this name already exists.";
+        }
+
+        return statement.getError();
+    }
+
+} // namespace
+
 CategoryRepository::CategoryRepository(Database& database)
-    : database(database)
+: database(database)
 {
 }
 
@@ -73,6 +221,12 @@ bool CategoryRepository::getById(
 {
     error.clear();
 
+    if (!isValidId(id))
+    {
+        error = "Invalid category ID.";
+        return false;
+    }
+
     if (!database.isConnected())
     {
         error = "Database is not connected.";
@@ -139,6 +293,20 @@ bool CategoryRepository::create(
     error.clear();
     newId = 0;
 
+    std::string normalisedName;
+
+    if (!normaliseName(name, normalisedName))
+    {
+        error = "Category name must contain 1–100 valid UTF-8 characters.";
+        return false;
+    }
+
+    if (!isValidColour(colour))
+    {
+        error = "Invalid colour. Expected format: #RRGGBB.";
+        return false;
+    }
+
     if (!database.isConnected())
     {
         error = "Database is not connected.";
@@ -156,7 +324,7 @@ bool CategoryRepository::create(
         return false;
     }
 
-    if (!statement.bindString(1, name) ||
+    if (!statement.bindString(1, normalisedName) ||
         !statement.bindString(2, colour))
     {
         error = statement.getError();
@@ -165,11 +333,12 @@ bool CategoryRepository::create(
 
     if (!statement.execute())
     {
-        error = statement.getError();
+        error = statementError(statement);
         return false;
     }
 
     newId = statement.getInsertId();
+
     return true;
 }
 
@@ -179,6 +348,20 @@ bool CategoryRepository::rename(
 )
 {
     error.clear();
+
+    if (!isValidId(id))
+    {
+        error = "Invalid category ID.";
+        return false;
+    }
+
+    std::string normalisedName;
+
+    if (!normaliseName(name, normalisedName))
+    {
+        error = "Category name must contain 1–100 valid UTF-8 characters.";
+        return false;
+    }
 
     if (!database.isConnected())
     {
@@ -196,7 +379,7 @@ bool CategoryRepository::rename(
         return false;
     }
 
-    if (!statement.bindString(1, name) ||
+    if (!statement.bindString(1, normalisedName) ||
         !statement.bindInt64(2, static_cast<std::int64_t>(id)))
     {
         error = statement.getError();
@@ -205,7 +388,7 @@ bool CategoryRepository::rename(
 
     if (!statement.execute())
     {
-        error = statement.getError();
+        error = statementError(statement);
         return false;
     }
 
@@ -215,7 +398,6 @@ bool CategoryRepository::rename(
 
         if (!getById(id, existing))
         {
-            error = "Category not found.";
             return false;
         }
     }
@@ -229,6 +411,18 @@ bool CategoryRepository::updateColour(
 )
 {
     error.clear();
+
+    if (!isValidId(id))
+    {
+        error = "Invalid category ID.";
+        return false;
+    }
+
+    if (!isValidColour(colour))
+    {
+        error = "Invalid colour. Expected format: #RRGGBB.";
+        return false;
+    }
 
     if (!database.isConnected())
     {
@@ -265,7 +459,6 @@ bool CategoryRepository::updateColour(
 
         if (!getById(id, existing))
         {
-            error = "Category not found.";
             return false;
         }
     }
@@ -279,6 +472,12 @@ bool CategoryRepository::setActive(
 )
 {
     error.clear();
+
+    if (!isValidId(id))
+    {
+        error = "Invalid category ID.";
+        return false;
+    }
 
     if (!database.isConnected())
     {
@@ -305,7 +504,7 @@ bool CategoryRepository::setActive(
 
     if (!statement.execute())
     {
-        error = statement.getError();
+        error = statementError(statement);
         return false;
     }
 
@@ -315,7 +514,6 @@ bool CategoryRepository::setActive(
 
         if (!getById(id, existing))
         {
-            error = "Category not found.";
             return false;
         }
     }
