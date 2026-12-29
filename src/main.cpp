@@ -188,5 +188,63 @@ int main()
     std::cout << "Temporary category removed.\n";
     std::cout << "\nAll category repository tests passed.\n";
 
+    // Input validation tests.
+
+    std::uint64_t invalidId = 0;
+
+    // Empty category name.
+    if (categories.create("", "#123456", invalidId))
+    {
+        std::cerr << "Empty category name was accepted.\n";
+        return 1;
+    }
+
+    // Invalid colour.
+    if (categories.create("Invalid Colour Test", "#12345", invalidId))
+    {
+        std::cerr << "Invalid colour was accepted.\n";
+        return 1;
+    }
+
+    // Duplicate active category name.
+    if (categories.create("Food", "#123456", invalidId))
+    {
+        std::cerr << "Duplicate category name was accepted.\n";
+        return 1;
+    }
+
+    // Whitespace-only rename.
+    if (categories.rename(1, "   "))
+    {
+        std::cerr << "Whitespace-only category name was accepted.\n";
+        return 1;
+    }
+
+    // Invalid colour update.
+    if (categories.updateColour(1, "red"))
+    {
+        std::cerr << "Invalid colour update was accepted.\n";
+        return 1;
+    }
+
+    // Invalid category ID.
+    Category category;
+
+    if (categories.getById(0, category))
+    {
+        std::cerr << "Category ID zero was accepted.\n";
+        return 1;
+    }
+
+    // Non-existent category.
+    if (categories.getById(999999999, category))
+    {
+        std::cerr << "Non-existent category was found.\n";
+        return 1;
+    }
+
+    std::cout << "All input validation tests passed.\n";
+
     return 0;
 }
+
