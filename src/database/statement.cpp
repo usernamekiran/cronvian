@@ -316,3 +316,13 @@ std::uint64_t Statement::getAffectedRows() const
         mysql_stmt_affected_rows(statement)
     );
 }
+
+unsigned int Statement::getErrorCode() const
+{
+    if (statement == nullptr)
+    {
+        return 0;
+    }
+
+    return mysql_stmt_errno(statement);
+}
