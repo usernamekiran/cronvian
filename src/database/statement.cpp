@@ -292,3 +292,27 @@ std::string Statement::getError() const
 {
     return error;
 }
+
+std::uint64_t Statement::getInsertId() const
+{
+    if (statement == nullptr)
+    {
+        return 0;
+    }
+
+    return static_cast<std::uint64_t>(
+        mysql_stmt_insert_id(statement)
+    );
+}
+
+std::uint64_t Statement::getAffectedRows() const
+{
+    if (statement == nullptr)
+    {
+        return 0;
+    }
+
+    return static_cast<std::uint64_t>(
+        mysql_stmt_affected_rows(statement)
+    );
+}
