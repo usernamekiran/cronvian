@@ -17,6 +17,7 @@ pkg_check_modules(MARIADB REQUIRED IMPORTED_TARGET libmariadb)
 add_executable(daybook
     src/main.cpp
     src/database/database.cpp
+    src/database/statement.cpp
 )
 
 target_link_libraries(daybook
@@ -30,3 +31,7 @@ target_compile_options(daybook
         -Wextra
         -Wpedantic
 )
+
+enable_testing()
+
+add_subdirectory(tests)
