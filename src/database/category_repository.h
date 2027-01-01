@@ -1,5 +1,5 @@
-#ifndef CROVIAN_CATEGORY_REPOSITORY_H
-#define CROVIAN_CATEGORY_REPOSITORY_H
+#ifndef CRONVIAN_CATEGORY_REPOSITORY_H
+#define CRONVIAN_CATEGORY_REPOSITORY_H
 
 #include "database.h"
 #include "../core/category.h"
