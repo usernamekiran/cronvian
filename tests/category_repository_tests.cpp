@@ -12,7 +12,7 @@ int main()
     Database db;
 
     if (!db.connect(
-        "/home/usernamekiran/.config/daybook/database.cnf"
+        "/home/usernamekiran/.config/crovian/database.cnf"
     ))
     {
         std::cerr << "Database connection failed: "
@@ -53,7 +53,7 @@ int main()
     .time_since_epoch().count();
 
     const std::string initialName =
-    "Daybook Test " + std::to_string(timestamp);
+    "Crovian Test " + std::to_string(timestamp);
 
     const std::string renamedName =
     initialName + " Renamed";
