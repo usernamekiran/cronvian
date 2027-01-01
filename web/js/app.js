@@ -1,3 +1,3 @@
 "use strict";
 
-console.log("Daybook frontend loaded.");
+console.log("Crovian frontend loaded.");
