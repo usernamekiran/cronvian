@@ -1,5 +1,5 @@
-#ifndef CROVIAN_CATEGORY_H
-#define CROVIAN_CATEGORY_H
+#ifndef CRONVIAN_CATEGORY_H
+#define CRONVIAN_CATEGORY_H
 
 #include <cstdint>
 #include <string>
