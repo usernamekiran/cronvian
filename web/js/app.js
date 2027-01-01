@@ -1,3 +1,3 @@
 "use strict";
 
-console.log("Crovian frontend loaded.");
+console.log("Cronvian frontend loaded.");
