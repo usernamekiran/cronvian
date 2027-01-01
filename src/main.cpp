@@ -8,7 +8,7 @@ int main()
     Database database;
 
     const std::string configFile =
-    "/home/usernamekiran/.config/daybook/database.cnf";
+    "/home/usernamekiran/.config/cronvian/database.cnf";
 
     if (!database.connect(configFile))
     {
@@ -21,7 +21,7 @@ int main()
 
     HttpServer server(database);
 
-    std::cout << "Starting Daybook HTTP server at "
+    std::cout << "Starting Cronvian HTTP server at "
     << "http://127.0.0.1:8080\n";
 
     if (!server.listen("127.0.0.1", 8080))
