@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(Daybook
+project(Cronvian
     VERSION 0.1.0
     DESCRIPTION "Cross-platform personal expense tracker"
     LANGUAGES CXX
@@ -17,7 +17,7 @@ pkg_check_modules(MARIADB REQUIRED IMPORTED_TARGET libmariadb)
 find_package(httplib CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 
-add_executable(daybook
+add_executable(cronvian
     src/main.cpp
     src/database/database.cpp
     src/database/statement.cpp
@@ -25,14 +25,14 @@ add_executable(daybook
     src/server/http_server.cpp
 )
 
-target_link_libraries(daybook
+target_link_libraries(cronvian
     PRIVATE
         PkgConfig::MARIADB
         httplib::httplib
         nlohmann_json::nlohmann_json
 )
 
-target_compile_options(daybook
+target_compile_options(cronvian
     PRIVATE
         -Wall
         -Wextra
