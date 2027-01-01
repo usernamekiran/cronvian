@@ -1,5 +1,5 @@
-#ifndef DAYBOOK_CATEGORY_H
-#define DAYBOOK_CATEGORY_H
+#ifndef CROVIAN_CATEGORY_H
+#define CROVIAN_CATEGORY_H
 
 #include <cstdint>
 #include <string>
