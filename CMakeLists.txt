@@ -14,16 +14,22 @@ find_package(PkgConfig REQUIRED)
 
 pkg_check_modules(MARIADB REQUIRED IMPORTED_TARGET libmariadb)
 
+find_package(httplib CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
+
 add_executable(daybook
     src/main.cpp
     src/database/database.cpp
     src/database/statement.cpp
     src/database/category_repository.cpp
+    src/server/http_server.cpp
 )
 
 target_link_libraries(daybook
     PRIVATE
         PkgConfig::MARIADB
+        httplib::httplib
+        nlohmann_json::nlohmann_json
 )
 
 target_compile_options(daybook
