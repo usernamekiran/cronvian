@@ -1,5 +1,5 @@
 -- ============================================================
--- daybook
+-- cronvian
 -- database schema
 -- mariaDB 11.8+
 -- schema version: 1
