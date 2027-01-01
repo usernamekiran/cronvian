@@ -1,5 +1,5 @@
-#ifndef DAYBOOK_DATABASE_H
-#define DAYBOOK_DATABASE_H
+#ifndef CROVIAN_DATABASE_H
+#define CROVIAN_DATABASE_H
 
 #include <mysql.h>
 #include <string>
