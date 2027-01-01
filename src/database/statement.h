@@ -1,5 +1,5 @@
-#ifndef DAYBOOK_STATEMENT_H
-#define DAYBOOK_STATEMENT_H
+#ifndef CRONVIAN_STATEMENT_H
+#define CRONVIAN_STATEMENT_H
 
 #include <mysql.h>
 
