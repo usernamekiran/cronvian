@@ -1,5 +1,5 @@
-#ifndef DAYBOOK_CATEGORY_REPOSITORY_H
-#define DAYBOOK_CATEGORY_REPOSITORY_H
+#ifndef CROVIAN_CATEGORY_REPOSITORY_H
+#define CROVIAN_CATEGORY_REPOSITORY_H
 
 #include "database.h"
 #include "../core/category.h"
